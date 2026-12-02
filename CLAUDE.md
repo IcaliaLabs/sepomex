@@ -40,7 +40,7 @@ Install once: `claude plugin marketplace add kurenn/marketplace` then
 
 ```bash
 bundle install
-bin/rails db:prepare          # create SQLite DB + load db/schema.rb
+bin/rails db:prepare          # create SQLite DB + load db/structure.sql
 bin/rake data:loadev          # import the CSV (~154k rows) — dev/test only, runs when empty
 bin/rails server              # http://localhost:3000
 bundle exec rspec             # test suite (RSpec + FactoryBot + shoulda-matchers)
@@ -48,19 +48,29 @@ bundle exec rubocop           # lint (rubocop-rails/-performance/-rspec)
 bin/mcp                       # MCP server over stdio (RAILS_ENV=development by default)
 ```
 
-CI (`.github/workflows`) builds the Dockerfile `testing` + `release` targets and
-runs `docker compose run --rm tests`, pushing the release image to Docker Hub
-(`icalia/sepomex`) to be deployed to any container host. Production reads
+CI (`.github/workflows`) has two pipelines:
+
+- `ci.yml` — runs on every pull request (and push to main): **Tests** (`db:prepare`
+  + `rspec`), **Security** (`brakeman --exit-on-warn` + `bundle-audit check --update`)
+  and **Lint** (RuboCop on changed `.rb` files only). The Security job pulls the
+  advisory DB fresh on every run, so a newly published gem advisory fails every
+  open PR at once, with no code change. The fix is a lockfile bump on `main`, not
+  per-PR (see `docs/decisions.md`).
+- `ci-and-cd.yml` → `test-and-build.yml` — on push to main: builds the Dockerfile
+  `testing` + `release` targets, runs `docker compose run --rm tests`, and pushes
+  the release image to Docker Hub (`icalia/sepomex`) to be deployed to any
+  container host. Production reads
 `SECRET_KEY_BASE` from the environment (not baked into the image). The Ruby
-version is set **only** in the `Dockerfile` and `.ruby-version`, not in workflow
-YAML.
+version is pinned in `.ruby-version`, the `Dockerfile` base image, `Gemfile` and
+`Gemfile.lock` — **never** in workflow YAML (`setup-ruby` reads `.ruby-version`).
 
 ## Architecture
 
 - **Models** (`app/models`): `ZipCode` (a settlement row; `ZipCode.search(params)`
   is the shared query used by both the REST controller and the MCP tool),
-  `State`, `Municipality`, `City`, and `FtsZipCode` (a plain search-index table
-  populated by `ZipCode.build_indexes`; state/city/colony search joins it).
+  `State`, `Municipality`, `City`, and `FtsZipCode` (the SQLite FTS5 virtual
+  table `fts_zip_codes`, populated by `ZipCode.build_indexes`; state/city/colony
+  search `MATCH`es it).
 - **Controllers** (`app/controllers/api/v1`): thin index/show actions. Index
   actions call `paginate(...)`.
 - **Pagination** (`app/controllers/concerns/paginatable.rb`): the internal
@@ -100,3 +110,11 @@ YAML.
 - `bin/mcp` must keep `$stdout` clean for JSON-RPC — Rails logs go to `$stderr`.
 - The database files (`db/*.sqlite3`) are git-ignored; rebuild with the commands
   above.
+
+## Decisions & learnings
+
+- `docs/decisions.md` — why the repo is shaped this way (FTS5/structure.sql,
+  pagination contract, how security advisories are handled). Read the matching
+  entry before changing one of those areas.
+- `docs/dev-loop-learnings/` — one file per non-obvious lesson from past work
+  (format and search rules in its `README.md`). Search it before planning.
