@@ -41,7 +41,7 @@ gem 'rswag-ui', '~> 2.13'
 gem 'tzinfo-data', platforms: %i[mingw mswin x64_mingw jruby]
 
 group :development, :test do
-  gem 'listen', '~> 3.9'
+  gem 'listen', '~> 3.10'
 
   # Ruby's built-in debugger (replaces byebug / debase / ruby-debug-ide)
   gem 'debug', platforms: %i[mri mingw x64_mingw], require: false
@@ -71,6 +71,6 @@ group :test do
   gem 'shoulda-matchers', '~> 8.0'
 
   # Test coverage (+ lcov report for the Codecov upload / badge)
-  gem 'simplecov', '~> 1.1', require: false
+  gem 'simplecov', '~> 1.3', require: false
   gem 'simplecov-lcov', '~> 0.8', require: false
 end
