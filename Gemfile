@@ -58,7 +58,7 @@ group :development do
   gem 'rubocop',             '~> 1.93', require: false
   gem 'rubocop-performance', '~> 1.27', require: false
   gem 'rubocop-rails',       '~> 2.38', require: false
-  gem 'rubocop-rspec',       '~> 3.0',  require: false
+  gem 'rubocop-rspec',       '~> 3.11',  require: false
 
   # IDE tools for code completion, inline documentation, and static analysis
   gem 'solargraph', '~> 0.62', require: false
