@@ -43,7 +43,8 @@ module Sepomex
     config.middleware.insert_before 0, Rack::Cors do
       allow do
         origins '*'
-        resource '*', headers: :any, methods: %i[get]
+        resource '*', headers: :any, methods: %i[get],
+                      expose: %w[Link X-Total-Pages X-Total-Count Retry-After]
       end
     end
 
