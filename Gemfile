@@ -30,7 +30,7 @@ gem 'rack-cors', '~> 3.0'
 gem 'rack-attack', '~> 6.7'
 
 # Model Context Protocol server — exposes the API as agentic tools
-gem 'mcp', '~> 1.13'
+gem 'mcp', '~> 1.14'
 
 # OpenAPI/Swagger docs: rswag-specs generates the spec from request specs;
 # rswag-api serves it and rswag-ui renders the interactive Swagger UI.
@@ -61,7 +61,7 @@ group :development do
   gem 'rubocop-rspec',       '~> 3.11',  require: false
 
   # IDE tools for code completion, inline documentation, and static analysis
-  gem 'solargraph', '~> 0.62', require: false
+  gem 'solargraph', '~> 0.63', require: false
 end
 
 group :test do
