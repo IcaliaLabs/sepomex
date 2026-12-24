@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   #133, #143).
 
 ### Fixed
+- The MCP `search_cities` tool ignores accents: `leon` now finds "León" (#174).
 - Browsers on other origins can read the `Link`, `X-Total-Pages`, `X-Total-Count`
   and `Retry-After` headers (#172).
 - Docs, API spec and MCP descriptions now match the API's real data, search
