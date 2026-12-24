@@ -56,7 +56,7 @@ RSpec.configure do |config|
     properties: {
       id: { type: :integer },
       name: { type: :string, example: 'Ciudad de México' },
-      cities_count: { type: :integer, example: 16 }
+      cities_count: { type: :integer, example: 1 }
     }
   }
 
@@ -66,7 +66,7 @@ RSpec.configure do |config|
       id: { type: :integer },
       name: { type: :string, example: 'Álvaro Obregón' },
       municipality_key: { type: :string, example: '010' },
-      zip_code: { type: :string, example: '01001' },
+      zip_code: { type: :string, example: '01401' },
       state_id: { type: :integer }
     }
   }

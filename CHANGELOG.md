@@ -8,24 +8,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Interactive API docs** — Swagger UI at `/api-docs` and an OpenAPI 3 spec at
+  `/api-docs/v1/swagger.yaml` (#95).
+- **Reference site** on GitHub Pages: https://icalialabs.github.io/sepomex/ (#94).
+- **Rate limiting** — 300 requests per 5 minutes per IP by default, tunable with
+  `RATE_LIMIT` and `RATE_LIMIT_PERIOD` (#92).
+- **HTTP caching** — cache headers and conditional GETs, tunable with
+  `HTTP_CACHE_TTL` (#92).
+- **Consistent JSON errors** — `{ error, message, status }` (#95), including `429`
+  responses (#172).
 - **Self-contained data refresh** — `rake data:refresh` downloads the latest
-  official SEPOMEX export directly (via the new `FetchSepomexExport` service,
-  which drives the `CodigoPostal_Exportar.aspx` form postback) and regenerates
-  `lib/sepomex_db.csv` in one step. The monthly `data-refresh` workflow now runs
-  it with no manually-provisioned mirror URL.
-- Documented the **hosted community instance** at `https://sepomex.kurenn.dev`
-  (README, docs site, OpenAPI `servers`) as a best-effort alternative to
-  self-hosting.
+  official SEPOMEX export and regenerates `lib/sepomex_db.csv`; a monthly workflow
+  opens a PR when the data changes (#88, #113).
+- **Hosted community instance** at https://sepomex.kurenn.dev (#113).
+- CI on every pull request: tests, security scan and lint (#90), with coverage
+  reporting (#97).
 
 ### Changed
-- `data-refresh` workflow no longer no-ops without a `SEPOMEX_XML_URL` variable;
-  the scheduled run fetches the export itself (a `xml_url` dispatch input still
-  overrides it with a specific hosted file).
-- Migrated `spec_helper` off deprecated SimpleCov `add_filter`/`add_group`
-  (→ `skip`/`group`).
+- **Search uses SQLite FTS5** (#96). State, city and colony filters now match the
+  start of words, no longer any part of a word. They still ignore accents and
+  case. The schema moved from `db/schema.rb` to `db/structure.sql`.
+- Refreshed the catalog from the official export (#114, #118, #154): now 159,591
+  settlements.
+- Upgraded Ruby from 3.4.7 to 3.4.13 (#129, #162) and Rails to 8.1.4.1 (#119,
+  #133, #143).
+
+### Fixed
+- Browsers on other origins can read the `Link`, `X-Total-Pages`, `X-Total-Count`
+  and `Retry-After` headers (#172).
+- Docs, API spec and MCP descriptions now match the API's real data, search
+  behaviour and limits (#171, #173).
 
 ### Removed
-- Dropped the stale `lib/sepomex_db.csv.old` snapshot (~14 MB) from the repo.
+- The stale `lib/sepomex_db.csv.old` snapshot (~14 MB).
+
+### Security
+- `config/master.key` is no longer tracked; production reads `SECRET_KEY_BASE`
+  from the environment (#99).
+- Upgraded gems and Ruby for published advisories (#130, #131, #141, #156, #157,
+  #161, #162, #170).
 
 ## [1.0.0] - 2026-07-17
 

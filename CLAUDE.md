@@ -59,9 +59,22 @@ CI (`.github/workflows`) has two pipelines:
 - `ci-and-cd.yml` → `test-and-build.yml` — on push to main: builds the Dockerfile
   `testing` + `release` targets, runs `docker compose run --rm tests`, and pushes
   the release image to Docker Hub (`icalia/sepomex`) to be deployed to any
-  container host. Production reads
-`SECRET_KEY_BASE` from the environment (not baked into the image). The Ruby
-version is pinned in `.ruby-version`, the `Dockerfile` base image, `Gemfile` and
+  container host.
+
+**The live site is deployed by hand.** `https://sepomex.kurenn.dev` is the Fly app
+`sepomex-api` (one machine). Merging to `main` publishes the image but does not
+update the site. Deploying is a maintainer's call: use the image CI published,
+pinned by digest, with the maintainer's git-ignored `fly.toml`:
+
+```bash
+flyctl deploy --image docker.io/icalia/sepomex@sha256:<digest> -a sepomex-api -c fly.toml
+```
+
+`docs/index.html` is different: GitHub Pages publishes it from `main` on merge, at
+`https://icalialabs.github.io/sepomex/`.
+
+Production reads `SECRET_KEY_BASE` from the environment (not baked into the
+image). The Ruby version is pinned in `.ruby-version`, the `Dockerfile` base image, `Gemfile` and
 `Gemfile.lock` — **never** in workflow YAML (`setup-ruby` reads `.ruby-version`).
 
 ## Architecture

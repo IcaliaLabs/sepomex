@@ -4,7 +4,7 @@
 
 ### The open REST **and** MCP API for Mexico's postal codes
 
-**Every Mexican zip code, state, municipality, city and settlement — one self-contained SQLite catalog, no API key, no rate limit.**
+**Every Mexican zip code, state, municipality, city and settlement — one self-contained SQLite catalog, no API key, nothing external to set up.**
 
 [![Release](https://img.shields.io/github/v/release/IcaliaLabs/sepomex?color=c2693d&label=release)](https://github.com/IcaliaLabs/sepomex/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/IcaliaLabs/sepomex/ci-and-cd.yml?branch=main&color=c2693d&label=build)](https://github.com/IcaliaLabs/sepomex/actions)
@@ -24,7 +24,7 @@
 
 Looking up a Mexican postal code usually means scraping the official Correos de México site or wrangling a clunky Excel export. Sepomex turns that same official dataset into a clean, paginated JSON API you can query by zip code, state, city, municipality or colony — and, as of v1.0.0, exposes it to AI agents through the **Model Context Protocol** as well.
 
-The whole catalog (~160k settlements) travels **with the code**: a CSV in the repo, compiled into a SQLite database at build time. The Docker image ships with it preloaded, so there's nothing external to provision: `docker run` and you're serving.
+The whole catalog (~160k settlements) travels **with the code**: a CSV in the repo, compiled into a SQLite database at build time. The Docker image ships with it preloaded, so there's nothing external to provision: one [`docker run`](#run-it-with-docker) and you're serving.
 
 ## ✨ Features
 
@@ -36,12 +36,12 @@ The whole catalog (~160k settlements) travels **with the code**: a CSV in the re
 - 🌐 **CORS-friendly & read-only** — safe to call straight from the browser.
 - 🐳 **Dockerized** — multi-stage build, one-command dev environment, CI that ships images to Docker Hub.
 
-> **No key, no quota, no tracking.** Sepomex is a read-only public API over public data. Host your own in minutes — the dataset travels with the code.
+> **No key, no sign-up.** Sepomex is a read-only public API over public data. Host your own in minutes — the dataset travels with the code.
 
 ## 🌐 Hosted instance
 
 Sepomex is designed to be **self-hosted** — the whole catalog ships with the
-code, so standing up your own copy is [a few commands](#️-development). But if you
+code, so standing up your own copy is [one command](#run-it-with-docker). But if you
 just want to try it (or wire up a quick prototype), a **free public instance**
 runs at:
 
@@ -55,13 +55,35 @@ curl "https://sepomex.kurenn.dev/api/v1/zip_codes?zip_code=64000"
 
 This is a **best-effort community instance** — a single small server, rate-limited
 to ~300 requests per 5 minutes per IP, with no uptime or availability guarantee.
-**For production traffic, or anything you depend on, run your own** (see
-[Development](#️-development)); it's the same image this instance runs.
+Over the limit you get a `429` with a `Retry-After` header.
+**For production traffic, or anything you depend on, run your own**; it's the
+same image this instance runs.
+
+### Run it with Docker
+
+The image on Docker Hub already contains the full catalog:
+
+```bash
+docker run -e SECRET_KEY_BASE="$(openssl rand -hex 64)" -p 3000:80 icalia/sepomex
+
+# in another terminal
+curl "http://localhost:3000/api/v1/zip_codes?zip_code=64000"
+```
+
+Settings, all environment variables:
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `SECRET_KEY_BASE` | *(required)* | Rails secret. The container won't start without it. |
+| `RATE_LIMIT` | `300` | Requests allowed per IP in each period. Also applies to your own copy. |
+| `RATE_LIMIT_PERIOD` | `300` | Length of that period, in seconds. |
+| `HTTP_CACHE_TTL` | `3600` | How long clients may cache responses, in seconds. |
 
 ## 🚀 Quick start
 
-All endpoints live under the `/api/v1` path — prefix it with your host (the
-examples below use a local `http://localhost:3000`):
+All endpoints live under the `/api/v1` path — prefix it with your host.
+The examples below use the hosted instance; for your own copy, swap in
+`http://localhost:3000`:
 
 ```bash
 /api/v1
@@ -70,33 +92,37 @@ examples below use a local `http://localhost:3000`):
 Grab every settlement for a postal code:
 
 ```bash
-curl "http://localhost:3000/api/v1/zip_codes?zip_code=64000"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?zip_code=64000"
 ```
 
 ```json
 {
   "zip_codes": [
     {
-      "id": 1,
+      "id": 91942,
       "d_codigo": "64000",
-      "d_asenta": "Centro",
+      "d_asenta": "Monterrey Centro",
       "d_tipo_asenta": "Colonia",
       "d_mnpio": "Monterrey",
       "d_estado": "Nuevo León",
-      "d_cp": "64000",
+      "d_cp": "64008",
       "...": "..."
-    }
+    },
+    { "id": 91943, "d_codigo": "64000", "d_asenta": "La Finca", "...": "..." }
   ],
-  "meta": { "pagination": { "per_page": 15, "total_pages": 1, "total_objects": 1, "links": { "first": "…", "last": "…" } } }
+  "meta": { "pagination": { "per_page": 15, "total_pages": 1, "total_objects": 2, "links": { "first": "…", "last": "…" } } }
 }
 ```
 
-Prefer to run it yourself? Jump to [Development](#️-development). A health probe lives at `GET /up`.
+Prefer to run it yourself? See [Run it with Docker](#run-it-with-docker). A health probe lives at `GET /up`.
 
 ## 🧭 Querying the API
 
-> **Interactive docs:** a Swagger UI is served at **`/api-docs`**, and the raw
-> OpenAPI 3 spec at **`/api-docs/v1/swagger.yaml`**.
+> **Interactive docs:** try the API in the browser with
+> [Swagger UI](https://sepomex.kurenn.dev/api-docs) (`/api-docs`), or grab the raw
+> [OpenAPI 3 spec](https://sepomex.kurenn.dev/api-docs/v1/swagger.yaml)
+> (`/api-docs/v1/swagger.yaml`). There's also a
+> [reference page](https://icalialabs.github.io/sepomex/).
 
 Four resources, all under `/api/v1`:
 
@@ -109,23 +135,26 @@ Four resources, all under `/api/v1`:
 
 ### Searching zip codes
 
-Mix and match any of the search parameters — matching is partial and accent-insensitive:
+Mix and match any of the search parameters:
+
+- `state`, `city` and `colony` match the **start of words**, ignoring accents and case: `vall` finds "Del Valle", `alle` doesn't. `city` also matches the municipality name.
+- `zip_code` matches those digits **anywhere in the code**, so use all five for an exact match.
 
 ```bash
 # by postal code
-curl "http://localhost:3000/api/v1/zip_codes?zip_code=67173"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?zip_code=67173"
 
 # by city / municipality
-curl "http://localhost:3000/api/v1/zip_codes?city=monterrey"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?city=monterrey"
 
 # by state
-curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?state=nuevo%20leon"
 
 # by colony (settlement)
-curl "http://localhost:3000/api/v1/zip_codes?colony=del%20valle"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?colony=del%20valle"
 
 # all together
-curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe&colony=del%20valle"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe&colony=del%20valle"
 ```
 
 <details>
@@ -173,25 +202,25 @@ curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe&c
 ### States, municipalities & cities
 
 ```bash
-curl "http://localhost:3000/api/v1/states"
-curl "http://localhost:3000/api/v1/states/1"
-curl "http://localhost:3000/api/v1/states/1/municipalities"
-curl "http://localhost:3000/api/v1/municipalities/1"
-curl "http://localhost:3000/api/v1/cities/1"
+curl "https://sepomex.kurenn.dev/api/v1/states"
+curl "https://sepomex.kurenn.dev/api/v1/states/9"
+curl "https://sepomex.kurenn.dev/api/v1/states/9/municipalities"
+curl "https://sepomex.kurenn.dev/api/v1/municipalities/1"
+curl "https://sepomex.kurenn.dev/api/v1/cities/1"
 ```
 
 <details>
 <summary>Example state & municipality responses</summary>
 
 ```json
-// GET /api/v1/states/1
-{ "state": { "id": 1, "name": "Ciudad de México", "cities_count": 16 } }
+// GET /api/v1/states/9
+{ "state": { "id": 9, "name": "Ciudad de México", "cities_count": 1 } }
 
-// GET /api/v1/states/1/municipalities
+// GET /api/v1/states/9/municipalities
 {
   "municipalities": [
-    { "id": 1, "name": "Álvaro Obregón", "municipality_key": "010", "zip_code": "01001", "state_id": 1 },
-    { "id": 16, "name": "Xochimilco", "municipality_key": "013", "zip_code": "16001", "state_id": 1 }
+    { "id": 284, "name": "Álvaro Obregón", "municipality_key": "010", "zip_code": "01401", "state_id": 9 },
+    { "id": 287, "name": "Xochimilco", "municipality_key": "013", "zip_code": "16001", "state_id": 9 }
   ]
 }
 ```
@@ -203,7 +232,7 @@ curl "http://localhost:3000/api/v1/cities/1"
 Every `index` response is paginated — **15 per page** by default, up to **200** via `per_page` (larger values fall back to 15). Combine `per_page` with `page`:
 
 ```bash
-curl "http://localhost:3000/api/v1/zip_codes?per_page=200&page=2"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?per_page=200&page=2"
 ```
 
 Each response includes a `meta.pagination` block:
@@ -224,7 +253,7 @@ Each response includes a `meta.pagination` block:
 }
 ```
 
-The same numbers are also returned as `Link`, `X-Total-Pages` and `X-Total-Count` response headers.
+The same numbers are also returned as `Link`, `X-Total-Pages` and `X-Total-Count` response headers, which browser scripts on other sites can read too.
 
 ## 🤖 MCP server
 
@@ -236,14 +265,22 @@ Sepomex ships a **Model Context Protocol** server so AI agents (Claude Desktop, 
 | `search_zip_codes` | Filter settlements | `zip_code`, `state`, `city`, `colony`, `limit` |
 | `list_states` | The 32 states | — |
 | `state_municipalities` | Municipalities of a state | `state_id` *(required)* |
-| `search_cities` | Cities by name | `query`, `limit` |
+| `search_cities` | Cities by name (accents must match: `León`, not `leon`) | `query`, `limit` |
 
 Each tool returns a human-readable summary **and** `structuredContent` (the same fields as the REST serializers).
+
+**Hosted, nothing to install** — add the public instance to Claude Code (same limits as above):
+
+```bash
+claude mcp add --transport http sepomex https://sepomex.kurenn.dev/mcp
+```
+
+For your own copy, use `http://localhost:3000/mcp` instead.
 
 **Streamable HTTP** — mounted at `/mcp`, alongside the REST API:
 
 ```bash
-curl -X POST http://localhost:3000/mcp \
+curl -X POST https://sepomex.kurenn.dev/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"lookup_zip_code","arguments":{"zip_code":"64000"}}}'
@@ -331,6 +368,8 @@ lib/sepomex_db.csv                  # bundled dataset (~160k rows)
 
 Pushing to `main` runs the GitHub Actions pipeline (`.github/workflows`): it builds the Docker `testing` image, runs the spec suite, then builds and pushes the `release` image to **Docker Hub** (`icalia/sepomex`). The production image bakes the SQLite catalog at build time and can be deployed to any container host; set a `SECRET_KEY_BASE` in that environment (it isn't baked into the image).
 
+Merging doesn't update the hosted instance; a maintainer deploys that image to it separately.
+
 ## 🗺️ Roadmap
 
 - Optional bearer-token gating for the MCP endpoint.
@@ -342,7 +381,7 @@ Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## 🤝 Contributing
 
-Pull requests are welcome — please branch off `main` and open one against a separate branch. This project follows the [Contributor Covenant](http://contributor-covenant.org/version/1/2/0/).
+Pull requests are welcome — please branch off `main` and open one against a separate branch. This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
 
 ## 📄 License
 
