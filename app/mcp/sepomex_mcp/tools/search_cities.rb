@@ -8,8 +8,7 @@ module SepomexMcp
       title 'Search cities'
       description <<~DESC
         Search cities by any part of the name, or list them when no query is
-        given. Accents must match ("León", not "leon"). Returns each city's id,
-        name and state id.
+        given. Ignores accents and case. Returns each city's id, name and state id.
       DESC
       input_schema(
         properties: {
@@ -21,7 +20,7 @@ module SepomexMcp
       def self.call(query: nil, limit: nil, **_ignored)
         limit = bounded_limit(limit)
         scope = City.order(:name)
-        scope = scope.where('name LIKE ?', "%#{query.to_s.strip}%") if query.present?
+        scope = scope.search_by_name(query) if query.present?
 
         total = scope.count(:all)
         records = scope.limit(limit)

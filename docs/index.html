@@ -454,7 +454,7 @@ Link: &lt;https://sepomex.kurenn.dev/api/v1/zip_codes?page=1&per_page=200&gt;; r
                 <tr><td class="mono">search_zip_codes</td><td>Filter settlements.</td><td class="mono">zip_code, state, city, colony, limit</td></tr>
                 <tr><td class="mono">list_states</td><td>The 32 states.</td><td>—</td></tr>
                 <tr><td class="mono">state_municipalities</td><td>Municipalities of a state.</td><td class="mono">state_id*</td></tr>
-                <tr><td class="mono">search_cities</td><td>Cities by name. Accents must match (León, not leon).</td><td class="mono">query, limit</td></tr>
+                <tr><td class="mono">search_cities</td><td>Cities by any part of the name, ignoring accents and case.</td><td class="mono">query, limit</td></tr>
               </tbody>
             </table></div>
             <p style="font-size:13px">* required. Each tool returns a human-readable summary plus <code class="inline">structuredContent</code> (the same fields as the REST serializers).</p>

@@ -265,7 +265,7 @@ Sepomex ships a **Model Context Protocol** server so AI agents (Claude Desktop, 
 | `search_zip_codes` | Filter settlements | `zip_code`, `state`, `city`, `colony`, `limit` |
 | `list_states` | The 32 states | — |
 | `state_municipalities` | Municipalities of a state | `state_id` *(required)* |
-| `search_cities` | Cities by name (accents must match: `León`, not `leon`) | `query`, `limit` |
+| `search_cities` | Cities by any part of the name, ignoring accents and case | `query`, `limit` |
 
 Each tool returns a human-readable summary **and** `structuredContent` (the same fields as the REST serializers).
 

@@ -2,7 +2,7 @@
 
 require 'rails_helper'
 
-RSpec.describe 'SEPOMEX MCP tools' do
+RSpec.describe SepomexMcp::Tools do
   describe SepomexMcp::Tools::LookupZipCode do
     it 'returns the settlements for an exact postal code' do
       FactoryBot.create(:zip_code, d_codigo: '64000', d_asenta: 'Centro',
@@ -97,6 +97,14 @@ RSpec.describe 'SEPOMEX MCP tools' do
 
       expect(response.structured_content.length).to eq(1)
       expect(response.structured_content.first['name']).to eq('Guadalajara')
+    end
+
+    it 'finds accented names from an unaccented query' do
+      FactoryBot.create(:city, name: 'Mérida')
+
+      response = described_class.call(query: 'merida')
+
+      expect(response.structured_content.map { |city| city['name'] }).to eq(['Mérida'])
     end
   end
 end
