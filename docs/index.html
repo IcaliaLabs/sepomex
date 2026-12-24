@@ -173,23 +173,23 @@
             <div class="eyebrow">Reference</div>
             <h1>Sepomex API</h1>
             <p>Open REST API for Mexico's official postal-code (código postal) catalog — <strong>~160k settlements</strong> across 32 states, ~2,480 municipalities and ~660 cities, from a bundled SQLite dataset. Read-only, public, no API key.</p>
-            <p>All endpoints live under the <code class="inline">/api/v1</code> path. Prefix it with your deployment host — the examples below use <code class="inline">http://localhost:3000</code> from a local run, but a hosted instance also runs at <code class="inline">https://sepomex.kurenn.dev</code>.</p>
+            <p>All endpoints live under the <code class="inline">/api/v1</code> path. The examples below use the hosted instance at <code class="inline">https://sepomex.kurenn.dev</code>; for your own copy, swap in <code class="inline">http://localhost:3000</code>.</p>
             <div class="chips"><span class="chip">/api/v1</span></div>
             <div class="feature-pills">
               <span>No API key</span><span>Public</span><span>CORS-enabled</span><span>Read-only</span>
             </div>
             <p><strong>Stack:</strong> Ruby 3.4 · Rails 8.1 (API-only) · SQLite · Puma.</p>
-            <div class="callout"><p><strong>Hosted instance:</strong> try it now at <a href="https://sepomex.kurenn.dev/api/v1/zip_codes?zip_code=64000" target="_blank" rel="noopener"><code class="inline">sepomex.kurenn.dev</code></a> — a free, best-effort community instance (rate-limited, no SLA). Self-host for production; the dataset ships with the code.</p></div>
+            <div class="callout"><p><strong>Hosted instance:</strong> try it now at <a href="https://sepomex.kurenn.dev/api/v1/zip_codes?zip_code=64000" target="_blank" rel="noopener"><code class="inline">sepomex.kurenn.dev</code></a> — a free, best-effort community instance (300 requests per 5 minutes per IP, no SLA). For production, <a href="#quickstart">run your own</a>; the dataset ships with the code.</p></div>
             <div class="callout"><p>AI agent? Skip the REST calls — query the same data as tools through the <a href="#mcp">MCP server</a>.</p></div>
           </div>
           <div class="code-col">
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">Health check</span><button class="copy-btn">Copy</button></div>
-              <pre><code>curl http://localhost:3000/up</code></pre>
+              <pre><code>curl https://sepomex.kurenn.dev/up</code></pre>
             </div>
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">First request</span><button class="copy-btn">Copy</button></div>
-              <pre><code>curl "http://localhost:3000/api/v1/zip_codes?zip_code=64000"</code></pre>
+              <pre><code>curl "https://sepomex.kurenn.dev/api/v1/zip_codes?zip_code=64000"</code></pre>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@
             <h2>Conventions</h2>
             <p>All responses are JSON. Collections are wrapped in a resource root key (e.g. <code class="inline">zip_codes</code>) plus a <code class="inline">meta</code> object; a single resource uses its singular key (e.g. <code class="inline">state</code>).</p>
             <p>List endpoints are paginated: <strong>15</strong> items per page by default, up to <strong>200</strong> via <code class="inline">per_page</code> (larger values fall back to 15). Combine with <code class="inline">page</code>. Every list response carries a <code class="inline">meta.pagination</code> block and the <code class="inline">Link</code>, <code class="inline">X-Total-Pages</code> and <code class="inline">X-Total-Count</code> response headers.</p>
-            <p>Interactive docs (Swagger UI) are served at <code class="inline">/api-docs</code>, and the raw OpenAPI 3 spec at <code class="inline">/api-docs/v1/swagger.yaml</code>.</p>
+            <p>Try the API in the browser with the <a href="https://sepomex.kurenn.dev/api-docs" target="_blank" rel="noopener">interactive docs</a> (<code class="inline">/api-docs</code>), or grab the raw <a href="https://sepomex.kurenn.dev/api-docs/v1/swagger.yaml" target="_blank" rel="noopener">OpenAPI 3 spec</a> (<code class="inline">/api-docs/v1/swagger.yaml</code>).</p>
           </div>
           <div class="code-col">
             <div class="code" data-lang="json">
@@ -232,11 +232,11 @@
           <div class="prose">
             <h2>Zip Codes</h2>
             <div class="endpoint"><span class="pill get">GET</span> /api/v1/zip_codes</div>
-            <p>Search settlements (colonias) by any combination of the parameters below. All filters are partial and accent-insensitive.</p>
+            <p>Search settlements (colonias) by any combination of the parameters below. Names match the start of words, ignoring accents and case: <code class="inline">vall</code> finds “Del Valle”, <code class="inline">alle</code> doesn't.</p>
             <div class="table-wrap"><table>
               <thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead>
               <tbody>
-                <tr><td class="mono">zip_code</td><td>string</td><td>Postal code, full or partial (e.g. "64000").</td></tr>
+                <tr><td class="mono">zip_code</td><td>string</td><td>Postal code (e.g. "64000"). Matches those digits anywhere in the code, so use all five for an exact match.</td></tr>
                 <tr><td class="mono">state</td><td>string</td><td>State name (e.g. "nuevo leon").</td></tr>
                 <tr><td class="mono">city</td><td>string</td><td>City or municipality name (e.g. "monterrey").</td></tr>
                 <tr><td class="mono">colony</td><td>string</td><td>Colony / settlement name (e.g. "del valle").</td></tr>
@@ -249,19 +249,19 @@
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">Requests</span><button class="copy-btn">Copy</button></div>
               <pre><code># by postal code
-curl "http://localhost:3000/api/v1/zip_codes?zip_code=67173"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?zip_code=67173"
 
 # by city / municipality
-curl "http://localhost:3000/api/v1/zip_codes?city=monterrey"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?city=monterrey"
 
 # by state
-curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?state=nuevo%20leon"
 
 # by colony
-curl "http://localhost:3000/api/v1/zip_codes?colony=del%20valle"
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?colony=del%20valle"
 
 # combined
-curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe"</code></pre>
+curl "https://sepomex.kurenn.dev/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe"</code></pre>
             </div>
             <div class="code" data-lang="json">
               <div class="code-head"><span class="code-label">Response</span><button class="copy-btn">Copy</button></div>
@@ -306,18 +306,18 @@ curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe"<
           <div class="code-col">
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">Requests</span><button class="copy-btn">Copy</button></div>
-              <pre><code>curl "http://localhost:3000/api/v1/states"
-curl "http://localhost:3000/api/v1/states/1"
-curl "http://localhost:3000/api/v1/states/1/municipalities"</code></pre>
+              <pre><code>curl "https://sepomex.kurenn.dev/api/v1/states"
+curl "https://sepomex.kurenn.dev/api/v1/states/9"
+curl "https://sepomex.kurenn.dev/api/v1/states/9/municipalities"</code></pre>
             </div>
             <div class="code" data-lang="json">
               <div class="code-head"><span class="code-label">Response</span><button class="copy-btn">Copy</button></div>
-              <pre><code>{ "state": { "id": 1, "name": "Ciudad de México", "cities_count": 16 } }
+              <pre><code>{ "state": { "id": 9, "name": "Ciudad de México", "cities_count": 1 } }
 
-// GET /api/v1/states/1/municipalities
+// GET /api/v1/states/9/municipalities
 {
   "municipalities": [
-    { "id": 1, "name": "Álvaro Obregón", "municipality_key": "010", "zip_code": "01001", "state_id": 1 }
+    { "id": 284, "name": "Álvaro Obregón", "municipality_key": "010", "zip_code": "01401", "state_id": 9 }
   ]
 }</code></pre>
             </div>
@@ -337,17 +337,17 @@ curl "http://localhost:3000/api/v1/states/1/municipalities"</code></pre>
           <div class="code-col">
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">Requests</span><button class="copy-btn">Copy</button></div>
-              <pre><code>curl "http://localhost:3000/api/v1/municipalities"
-curl "http://localhost:3000/api/v1/municipalities/1"</code></pre>
+              <pre><code>curl "https://sepomex.kurenn.dev/api/v1/municipalities"
+curl "https://sepomex.kurenn.dev/api/v1/municipalities/1"</code></pre>
             </div>
             <div class="code" data-lang="json">
               <div class="code-head"><span class="code-label">Response</span><button class="copy-btn">Copy</button></div>
               <pre><code>{
   "municipality": {
     "id": 1,
-    "name": "Álvaro Obregón",
-    "municipality_key": "010",
-    "zip_code": "01001",
+    "name": "Aguascalientes",
+    "municipality_key": "001",
+    "zip_code": "20999",
     "state_id": 1
   }
 }</code></pre>
@@ -368,12 +368,12 @@ curl "http://localhost:3000/api/v1/municipalities/1"</code></pre>
           <div class="code-col">
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">Requests</span><button class="copy-btn">Copy</button></div>
-              <pre><code>curl "http://localhost:3000/api/v1/cities"
-curl "http://localhost:3000/api/v1/cities/1"</code></pre>
+              <pre><code>curl "https://sepomex.kurenn.dev/api/v1/cities"
+curl "https://sepomex.kurenn.dev/api/v1/cities/1"</code></pre>
             </div>
             <div class="code" data-lang="json">
               <div class="code-head"><span class="code-label">Response</span><button class="copy-btn">Copy</button></div>
-              <pre><code>{ "city": { "id": 1, "name": "Ciudad de México", "state_id": 1 } }</code></pre>
+              <pre><code>{ "city": { "id": 1, "name": "Ciudad de México", "state_id": 9 } }</code></pre>
             </div>
           </div>
         </div>
@@ -385,7 +385,7 @@ curl "http://localhost:3000/api/v1/cities/1"</code></pre>
           <div class="prose">
             <h2>Pagination</h2>
             <p>List endpoints accept <code class="inline">page</code> and <code class="inline">per_page</code> (default 15, max 200). Each response includes a <code class="inline">meta.pagination</code> block whose <code class="inline">links</code> preserve the current query string.</p>
-            <p>The same values are also returned as response headers:</p>
+            <p>The same values are also returned as response headers, which browser scripts on other sites can read too:</p>
             <div class="table-wrap"><table>
               <thead><tr><th>Header</th><th>Description</th></tr></thead>
               <tbody>
@@ -398,13 +398,13 @@ curl "http://localhost:3000/api/v1/cities/1"</code></pre>
           <div class="code-col">
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">Request</span><button class="copy-btn">Copy</button></div>
-              <pre><code>curl -i "http://localhost:3000/api/v1/zip_codes?per_page=200&page=2"</code></pre>
+              <pre><code>curl -i "https://sepomex.kurenn.dev/api/v1/zip_codes?per_page=200&page=2"</code></pre>
             </div>
             <div class="code" data-lang="http">
               <div class="code-head"><span class="code-label">Response headers</span><button class="copy-btn">Copy</button></div>
-              <pre><code>X-Total-Pages: 730
+              <pre><code>X-Total-Pages: 798
 X-Total-Count: 159591
-Link: &lt;http://localhost:3000/api/v1/zip_codes?page=1&per_page=200&gt;; rel="first"</code></pre>
+Link: &lt;https://sepomex.kurenn.dev/api/v1/zip_codes?page=1&per_page=200&gt;; rel="first"</code></pre>
             </div>
           </div>
         </div>
@@ -422,7 +422,7 @@ Link: &lt;http://localhost:3000/api/v1/zip_codes?page=1&per_page=200&gt;; rel="f
                 <tr><td class="mono">200</td><td>OK.</td></tr>
                 <tr><td class="mono">400</td><td>Bad Request — a required parameter is missing.</td></tr>
                 <tr><td class="mono">404</td><td>Not Found — no record with that <code class="inline">:id</code>.</td></tr>
-                <tr><td class="mono">429</td><td>Too Many Requests — client is being rate-limited (includes <code class="inline">Retry-After</code>).</td></tr>
+                <tr><td class="mono">429</td><td>Too Many Requests — over 300 requests in 5 minutes from one IP (includes <code class="inline">Retry-After</code>). The limit is configurable on your own copy.</td></tr>
               </tbody>
             </table></div>
           </div>
@@ -431,7 +431,7 @@ Link: &lt;http://localhost:3000/api/v1/zip_codes?page=1&per_page=200&gt;; rel="f
               <div class="code-head"><span class="code-label">404 Not Found</span><button class="copy-btn">Copy</button></div>
               <pre><code>{
   "error": "Not Found",
-  "message": "Couldn't find State with 'id'=999999",
+  "message": "Couldn't find State with 'id'=\"999999\"",
   "status": 404
 }</code></pre>
             </div>
@@ -454,18 +454,18 @@ Link: &lt;http://localhost:3000/api/v1/zip_codes?page=1&per_page=200&gt;; rel="f
                 <tr><td class="mono">search_zip_codes</td><td>Filter settlements.</td><td class="mono">zip_code, state, city, colony, limit</td></tr>
                 <tr><td class="mono">list_states</td><td>The 32 states.</td><td>—</td></tr>
                 <tr><td class="mono">state_municipalities</td><td>Municipalities of a state.</td><td class="mono">state_id*</td></tr>
-                <tr><td class="mono">search_cities</td><td>Cities by name.</td><td class="mono">query, limit</td></tr>
+                <tr><td class="mono">search_cities</td><td>Cities by name. Accents must match (León, not leon).</td><td class="mono">query, limit</td></tr>
               </tbody>
             </table></div>
             <p style="font-size:13px">* required. Each tool returns a human-readable summary plus <code class="inline">structuredContent</code> (the same fields as the REST serializers).</p>
             <h3>Add it to a client</h3>
-            <p>Claude Code (HTTP): <code class="inline">claude mcp add --transport http sepomex http://localhost:3000/mcp</code></p>
+            <p>Claude Code, nothing to install: <code class="inline">claude mcp add --transport http sepomex https://sepomex.kurenn.dev/mcp</code>. For your own copy, use <code class="inline">http://localhost:3000/mcp</code>.</p>
             <p>Local stdio: point your client's <code class="inline">command</code> at <code class="inline">bin/mcp</code> (see the config on the right), then restart the client.</p>
           </div>
           <div class="code-col">
             <div class="code" data-lang="bash">
               <div class="code-head"><span class="code-label">HTTP — tools/call</span><button class="copy-btn">Copy</button></div>
-              <pre><code>curl -X POST http://localhost:3000/mcp \
+              <pre><code>curl -X POST https://sepomex.kurenn.dev/mcp \
   -H 'Content-Type: application/json' \
   -H 'Accept: application/json' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
@@ -491,12 +491,21 @@ Link: &lt;http://localhost:3000/api/v1/zip_codes?page=1&per_page=200&gt;; rel="f
         <div class="sec-grid">
           <div class="prose">
             <h2>Quickstart / Self-host</h2>
-            <p>The dataset ships inside the app as SQLite — no external database to provision.</p>
-            <div class="callout"><p>Refresh the dataset from the latest official SEPOMEX XML export with <code class="inline">rake "data:import_xml[/path/to/CPdescarga.xml]"</code>, then rebuild the database.</p></div>
+            <p>The dataset ships inside the app as SQLite — no external database to provision. The Docker image already contains the full catalog and only needs a <code class="inline">SECRET_KEY_BASE</code>.</p>
+            <p>Your own copy has the same rate limit by default. Change it with <code class="inline">RATE_LIMIT</code> (requests) and <code class="inline">RATE_LIMIT_PERIOD</code> (seconds).</p>
+            <div class="callout"><p>Refresh the dataset with <code class="inline">rake data:refresh</code>, which downloads the latest official SEPOMEX export for you. Then rebuild the database with <code class="inline">bin/rails db:reset &amp;&amp; rake data:loadev</code>.</p></div>
           </div>
           <div class="code-col">
             <div class="code" data-lang="bash">
-              <div class="code-head"><span class="code-label">Run it locally</span><button class="copy-btn">Copy</button></div>
+              <div class="code-head"><span class="code-label">Run it with Docker</span><button class="copy-btn">Copy</button></div>
+              <pre><code>docker run -e SECRET_KEY_BASE="$(openssl rand -hex 64)" \
+  -p 3000:80 icalia/sepomex
+
+# in another terminal
+curl "http://localhost:3000/api/v1/zip_codes?zip_code=64000"</code></pre>
+            </div>
+            <div class="code" data-lang="bash">
+              <div class="code-head"><span class="code-label">Run it from source</span><button class="copy-btn">Copy</button></div>
               <pre><code>git clone git@github.com:IcaliaLabs/sepomex.git
 cd sepomex
 bundle install

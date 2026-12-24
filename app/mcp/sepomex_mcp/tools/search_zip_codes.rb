@@ -8,14 +8,14 @@ module SepomexMcp
       title 'Search postal codes'
       description <<~DESC
         Search Mexican postal-code settlements (colonias) by any combination of
-        zip code, state, city/municipality and colony name (all partial and
-        accent-insensitive). Returns matching settlements with their state,
-        municipality and CP. Results are capped by `limit` (default #{DEFAULT_LIMIT},
+        zip code, state, city/municipality and colony name. Names match the
+        start of words, ignoring accents and case. Returns matching settlements
+        with their state, municipality and CP. Results are capped by `limit` (default #{DEFAULT_LIMIT},
         max #{MAX_LIMIT}); `total` in the summary reports the full match count.
       DESC
       input_schema(
         properties: {
-          zip_code: { type: 'string', description: 'Postal code, full or partial (e.g. "64").' },
+          zip_code: { type: 'string', description: 'Postal code; matches the digits anywhere in it (e.g. "64000").' },
           state: { type: 'string', description: 'State name, accent-insensitive (e.g. "nuevo leon").' },
           city: { type: 'string', description: 'City or municipality name (e.g. "monterrey").' },
           colony: { type: 'string', description: 'Colony / settlement name (e.g. "del valle").' },
@@ -23,10 +23,10 @@ module SepomexMcp
         }
       )
 
-      def self.call(zip_code: nil, state: nil, city: nil, colony: nil, limit: nil, server_context: nil, **_ignored)
-        filters = { zip_code: zip_code, state: state, city: city, colony: colony }
-                  .compact_blank
-                  .with_indifferent_access
+      def self.call(limit: nil, **args)
+        filters = args.slice(:zip_code, :state, :city, :colony)
+                      .compact_blank
+                      .with_indifferent_access
         limit = bounded_limit(limit)
 
         scope = ZipCode.search(filters)
