@@ -10,9 +10,9 @@ module SepomexMcp
   NAME = 'sepomex'
   VERSION = '1.0.0'
 
-  INSTRUCTIONS = <<~TEXT.freeze
+  INSTRUCTIONS = <<~TEXT
     SEPOMEX exposes Mexico's official postal-code (código postal / CP) catalog:
-    ~145,000 settlements (colonias) across 32 states, ~2,475 municipalities and
+    ~160,000 settlements (colonias) across 32 states, ~2,480 municipalities and
     ~660 cities. All data is read-only.
 
     Tools:

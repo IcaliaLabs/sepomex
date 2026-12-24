@@ -332,10 +332,10 @@ components:
               example: 15
             total_pages:
               type: integer
-              example: 9728
+              example: 10640
             total_objects:
               type: integer
-              example: 145906
+              example: 159591
             links:
               type: object
               properties:
@@ -409,10 +409,10 @@ components:
                   example: 15
                 total_pages:
                   type: integer
-                  example: 9728
+                  example: 10640
                 total_objects:
                   type: integer
-                  example: 145906
+                  example: 159591
                 links:
                   type: object
                   properties:
@@ -451,10 +451,10 @@ components:
                   example: 15
                 total_pages:
                   type: integer
-                  example: 9728
+                  example: 10640
                 total_objects:
                   type: integer
-                  example: 145906
+                  example: 159591
                 links:
                   type: object
                   properties:
@@ -498,10 +498,10 @@ components:
                   example: 15
                 total_pages:
                   type: integer
-                  example: 9728
+                  example: 10640
                 total_objects:
                   type: integer
-                  example: 145906
+                  example: 159591
                 links:
                   type: object
                   properties:
@@ -539,10 +539,10 @@ components:
                   example: 15
                 total_pages:
                   type: integer
-                  example: 9728
+                  example: 10640
                 total_objects:
                   type: integer
-                  example: 145906
+                  example: 159591
                 links:
                   type: object
                   properties:

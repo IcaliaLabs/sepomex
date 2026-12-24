@@ -13,8 +13,8 @@ RSpec.configure do |config|
         type: :object,
         properties: {
           per_page: { type: :integer, example: 15 },
-          total_pages: { type: :integer, example: 9728 },
-          total_objects: { type: :integer, example: 145_906 },
+          total_pages: { type: :integer, example: 10_640 },
+          total_objects: { type: :integer, example: 159_591 },
           links: {
             type: :object,
             properties: {
@@ -94,7 +94,11 @@ RSpec.configure do |config|
         license: { name: 'MIT', url: 'https://github.com/IcaliaLabs/sepomex/blob/main/LICENSE' }
       },
       servers: [
-        { url: 'http://localhost:3000', description: 'Local' }
+        {
+          url: 'https://sepomex.kurenn.dev',
+          description: 'Hosted (best-effort community instance, rate-limited, no SLA)'
+        },
+        { url: 'http://localhost:3000', description: 'Local (self-hosted)' }
       ],
       paths: {},
       components: {
