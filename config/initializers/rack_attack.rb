@@ -22,15 +22,21 @@ class Rack::Attack
 
   throttle('req/ip', limit: THROTTLE_LIMIT, period: THROTTLE_PERIOD, &:ip)
 
-  # Answer throttled requests with JSON + a Retry-After header.
+  # Answer throttled requests with a Retry-After header and the same JSON
+  # envelope as ApplicationController#render_error.
   self.throttled_responder = lambda do |request|
     match_data = request.env['rack.attack.match_data'] || {}
-    retry_after = (match_data[:period] || THROTTLE_PERIOD).to_s
+    limit = match_data[:limit] || THROTTLE_LIMIT
+    period = match_data[:period] || THROTTLE_PERIOD
 
     [
       429,
-      { 'Content-Type' => 'application/json', 'Retry-After' => retry_after },
-      [{ error: 'Too many requests. Please retry later.' }.to_json]
+      { 'Content-Type' => 'application/json', 'Retry-After' => period.to_s },
+      [{
+        error: 'Too many requests. Please retry later.',
+        message: "Rate limit exceeded: #{limit} requests per #{period} seconds.",
+        status: 429
+      }.to_json]
     ]
   end
 end

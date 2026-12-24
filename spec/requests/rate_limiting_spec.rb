@@ -27,6 +27,16 @@ RSpec.describe 'Rate limiting' do
     expect(JSON.parse(response.body)).to include('error')
   end
 
+  it 'uses the same error envelope as the other API errors' do
+    3.times { get '/api/v1/states', headers: { 'REMOTE_ADDR' => client_ip } }
+
+    expect(JSON.parse(response.body)).to eq(
+      'error' => 'Too many requests. Please retry later.',
+      'message' => 'Rate limit exceeded: 2 requests per 60 seconds.',
+      'status' => 429
+    )
+  end
+
   it 'serves requests under the limit' do
     2.times { get '/api/v1/states', headers: { 'REMOTE_ADDR' => client_ip } }
 
