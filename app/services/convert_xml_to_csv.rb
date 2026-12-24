@@ -9,7 +9,7 @@ require 'nokogiri'
 # https://www.correosdemexico.gob.mx/SSLServicios/ConsultaCP/CodigoPostal_Exportar.aspx
 # — into the pipe-delimited CSV consumed by LoadCsvToDatabase (`lib/sepomex_db.csv`).
 #
-# The XML is streamed with a SAX parser so the ~67 MB / ~154k-record file never
+# The XML is streamed with a SAX parser so the ~67 MB / ~160k-record file never
 # has to be held in memory. The XML tag names carry the same 15 fields as the
 # CSV but with inconsistent casing (`D_mnpio`, `d_CP`, `c_CP`), so tags are
 # matched case-insensitively and written in the CSV's column order.

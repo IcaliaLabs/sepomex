@@ -24,7 +24,7 @@
 
 Looking up a Mexican postal code usually means scraping the official Correos de México site or wrangling a clunky Excel export. Sepomex turns that same official dataset into a clean, paginated JSON API you can query by zip code, state, city, municipality or colony — and, as of v1.0.0, exposes it to AI agents through the **Model Context Protocol** as well.
 
-The whole catalog (~154k settlements) travels **with the code**: a CSV in the repo, compiled into a SQLite database at build time. The Docker image ships with it preloaded, so there's nothing external to provision: `docker run` and you're serving.
+The whole catalog (~160k settlements) travels **with the code**: a CSV in the repo, compiled into a SQLite database at build time. The Docker image ships with it preloaded, so there's nothing external to provision: `docker run` and you're serving.
 
 ## ✨ Features
 
@@ -156,11 +156,11 @@ curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe&c
   "meta": {
     "pagination": {
       "per_page": 15,
-      "total_pages": 9728,
-      "total_objects": 145906,
+      "total_pages": 10640,
+      "total_objects": 159591,
       "links": {
         "first": "/api/v1/zip_codes?page=1",
-        "last": "/api/v1/zip_codes?page=9728",
+        "last": "/api/v1/zip_codes?page=10640",
         "next": "/api/v1/zip_codes?page=2"
       }
     }
@@ -212,11 +212,11 @@ Each response includes a `meta.pagination` block:
 "meta": {
   "pagination": {
     "per_page": 15,
-    "total_pages": 9728,
-    "total_objects": 145906,
+    "total_pages": 10640,
+    "total_objects": 159591,
     "links": {
       "first": "/api/v1/zip_codes?page=1",
-      "last": "/api/v1/zip_codes?page=9728",
+      "last": "/api/v1/zip_codes?page=10640",
       "prev": "/api/v1/zip_codes?page=1",
       "next": "/api/v1/zip_codes?page=3"
     }
@@ -272,7 +272,7 @@ git clone git@github.com:IcaliaLabs/sepomex.git
 cd sepomex
 bundle install
 bin/rails db:prepare        # create the SQLite database + load the schema
-bin/rake data:loadev        # import the ~154k settlements from the bundled CSV
+bin/rake data:loadev        # import the ~160k settlements from the bundled CSV
 bin/rails server            # http://localhost:3000
 ```
 
@@ -322,7 +322,7 @@ app/
 ├── serializers/                    # Active Model Serializers (:json adapter)
 └── services/                       # CSV loader + XML→CSV importer
 bin/mcp                             # MCP over stdio
-lib/sepomex_db.csv                  # bundled dataset (~154k rows)
+lib/sepomex_db.csv                  # bundled dataset (~160k rows)
 ```
 
 **Stack:** Ruby 3.4 · Rails 8.1 (API-only) · SQLite · Puma · Active Model Serializers · [`mcp`](https://github.com/modelcontextprotocol/ruby-sdk)

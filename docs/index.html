@@ -172,7 +172,7 @@
           <div class="prose">
             <div class="eyebrow">Reference</div>
             <h1>Sepomex API</h1>
-            <p>Open REST API for Mexico's official postal-code (código postal) catalog — <strong>~154,650 settlements</strong> across 32 states, ~2,475 municipalities and ~660 cities, from a bundled SQLite dataset. Read-only, public, no API key.</p>
+            <p>Open REST API for Mexico's official postal-code (código postal) catalog — <strong>~160k settlements</strong> across 32 states, ~2,480 municipalities and ~660 cities, from a bundled SQLite dataset. Read-only, public, no API key.</p>
             <p>All endpoints live under the <code class="inline">/api/v1</code> path. Prefix it with your deployment host — the examples below use <code class="inline">http://localhost:3000</code> from a local run, but a hosted instance also runs at <code class="inline">https://sepomex.kurenn.dev</code>.</p>
             <div class="chips"><span class="chip">/api/v1</span></div>
             <div class="feature-pills">
@@ -211,11 +211,11 @@
   "meta": {
     "pagination": {
       "per_page": 15,
-      "total_pages": 9728,
-      "total_objects": 145906,
+      "total_pages": 10640,
+      "total_objects": 159591,
       "links": {
         "first": "/api/v1/zip_codes?page=1",
-        "last": "/api/v1/zip_codes?page=9728",
+        "last": "/api/v1/zip_codes?page=10640",
         "next": "/api/v1/zip_codes?page=2"
       }
     }
@@ -286,7 +286,7 @@ curl "http://localhost:3000/api/v1/zip_codes?state=nuevo%20leon&city=guadalupe"<
       "c_cve_ciudad": "01"
     }
   ],
-  "meta": { "pagination": { "per_page": 15, "total_pages": 9728, "total_objects": 145906 } }
+  "meta": { "pagination": { "per_page": 15, "total_pages": 10640, "total_objects": 159591 } }
 }</code></pre>
             </div>
           </div>
@@ -403,7 +403,7 @@ curl "http://localhost:3000/api/v1/cities/1"</code></pre>
             <div class="code" data-lang="http">
               <div class="code-head"><span class="code-label">Response headers</span><button class="copy-btn">Copy</button></div>
               <pre><code>X-Total-Pages: 730
-X-Total-Count: 145906
+X-Total-Count: 159591
 Link: &lt;http://localhost:3000/api/v1/zip_codes?page=1&per_page=200&gt;; rel="first"</code></pre>
             </div>
           </div>
@@ -501,7 +501,7 @@ Link: &lt;http://localhost:3000/api/v1/zip_codes?page=1&per_page=200&gt;; rel="f
 cd sepomex
 bundle install
 bin/rails db:prepare      # create SQLite DB + schema
-bin/rake data:loadev      # import ~154k settlements
+bin/rake data:loadev      # import ~160k settlements
 bin/rails server          # http://localhost:3000</code></pre>
             </div>
           </div>

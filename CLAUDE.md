@@ -6,7 +6,7 @@ this repository.
 ## What this is
 
 Sepomex is an **API-only Rails app** serving Mexico's postal-code (código postal)
-catalog — ~154k settlements, 32 states, ~2,475 municipalities, ~660 cities — from
+catalog — ~160k settlements, 32 states, ~2,480 municipalities, ~660 cities — from
 a **bundled SQLite database** loaded from `lib/sepomex_db.csv`. It exposes a
 read-only JSON REST API under `/api/v1` and a **Model Context Protocol** server at
 `/mcp` (and via `bin/mcp`).
@@ -41,7 +41,7 @@ Install once: `claude plugin marketplace add kurenn/marketplace` then
 ```bash
 bundle install
 bin/rails db:prepare          # create SQLite DB + load db/structure.sql
-bin/rake data:loadev          # import the CSV (~154k rows) — dev/test only, runs when empty
+bin/rake data:loadev          # import the CSV (~160k rows) — dev/test only, runs when empty
 bin/rails server              # http://localhost:3000
 bundle exec rspec             # test suite (RSpec + FactoryBot + shoulda-matchers)
 bundle exec rubocop           # lint (rubocop-rails/-performance/-rspec)

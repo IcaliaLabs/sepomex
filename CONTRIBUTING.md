@@ -10,7 +10,7 @@ git clone git@github.com:IcaliaLabs/sepomex.git
 cd sepomex
 bundle install
 bin/rails db:prepare        # create the SQLite database + load the schema
-bin/rake data:loadev        # import the ~154k settlements from the bundled CSV
+bin/rake data:loadev        # import the ~160k settlements from the bundled CSV
 bin/rails server            # http://localhost:3000
 ```
 
