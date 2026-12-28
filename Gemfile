@@ -18,7 +18,7 @@ gem 'puma', '>= 6.0'
 gem 'bootsnap', '>= 1.18', require: false
 
 # The CSV library provides a complete interface to CSV files and data.
-gem 'csv', '~> 3.3'
+gem 'csv', '~> 3.4'
 
 # JSON:API-style serialization (preserves the public response contract)
 gem 'active_model_serializers', '~> 0.10.14'
